@@ -18,6 +18,12 @@ $PY scripts/analysis_signature.py
 $PY scripts/analysis_signature.py --root outputs/tables_null/football --tag _null
 $PY scripts/analysis_splithalf.py
 $PY scripts/analysis_events.py
+# optional: SkillCorner body pose for match 1925299 (3.3 GB JSON from Hugging Face, see README of the open data)
+POSE=${SKILLCORNER_POSE:-$DATA/bodypose/1925299.jsonl}
+if [ -f "$POSE" ]; then
+  [ -f outputs/pose/pose_1925299.parquet ] || $PY -m movesync.pose "$POSE" --out outputs/pose/pose_1925299.parquet
+  $PY scripts/analysis_pose.py
+fi
 $PY scripts/figures.py
 $PY scripts/make_play_animation.py 1874553 --out outputs/media/play.gif
 echo "football entry: done"

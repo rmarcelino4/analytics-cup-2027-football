@@ -1,0 +1,58 @@
+period 1: pose coverage of player-frames (players, ball in play) = 0.564
+period 2: pose coverage of player-frames (players, ball in play) = 0.464
+
+1. share of the second before a run in which the viewer's head points within 60 deg of the target
+  all pairs  follower_sees_leader   0.522 [0.515, 0.529]  n=14030
+  all pairs  leader_sees_follower   0.482 [0.476, 0.490]  n=14736
+  all pairs  follower_sees_random   0.458 [0.450, 0.467]  n=11290
+  all pairs  leader_sees_random     0.458 [0.451, 0.466]  n=11866
+  teammates  follower_sees_leader   0.511 [0.501, 0.521]  n=6808
+  teammates  leader_sees_follower   0.477 [0.467, 0.488]  n=7145
+  teammates  follower_sees_random   0.450 [0.438, 0.462]  n=5443
+  teammates  leader_sees_random     0.457 [0.445, 0.468]  n=5723
+  opponents  follower_sees_leader   0.532 [0.522, 0.542]  n=7222
+  opponents  leader_sees_follower   0.487 [0.477, 0.497]  n=7591
+  opponents  follower_sees_random   0.466 [0.454, 0.477]  n=5847
+  opponents  leader_sees_random     0.460 [0.449, 0.471]  n=6143
+
+2. scanning vs leading (26 players with >= 10 min of pose):
+   corr(scans/min, lead share vs teammates) = -0.349
+   corr(scans/min, lead share vs opponents) = -0.476
+           name role  scans_per_min  teammates  opponents  minutes
+    Walid Shour  RDM         28.082      0.451      0.436   43.373
+    A. Bugarija   CF         26.259      0.466      0.462   30.580
+     T. Gomulka   RM         24.276      0.516      0.486   46.425
+    Q. MacNicol   AM         23.581      0.533      0.506   12.425
+       N. Blair   CF         23.339      0.478      0.520   12.768
+         K. Ngo   LW         20.303      0.491      0.477   13.742
+      T. Ostler   RW         19.868      0.517      0.497   28.588
+      A. Faisal   LW         18.002      0.481      0.470   29.163
+  N. Pennington   LM         17.535      0.488      0.473   47.505
+     J. Brazete   RW         17.104      0.450      0.487   11.693
+   F. Bérenguer   AM         16.913      0.498      0.507   27.493
+H. Van Der Saag   RB         16.515      0.511      0.493   24.827
+     K. Jelacic   LW         16.340      0.483      0.503   35.068
+      J. O'Shea  LDM         16.306      0.499      0.541   48.202
+  T. Waddingham   CF         16.294      0.484      0.502   34.675
+   J. Carluccio   RW         16.129      0.525      0.499   12.462
+       A. Lebib  RCB         15.823      0.519      0.503   28.250
+  L. Herrington  RCB         15.821      0.559      0.586   25.535
+      T. Mrčela  LCB         15.612      0.550      0.524   29.720
+    A. Zimarino   RW         15.444      0.471      0.519   26.288
+     R. Warland   LB         14.788      0.493      0.486   26.508
+    D. Williams   CF         14.184      0.476      0.476   36.732
+      H. Bility  LCB         12.395      0.582      0.591   18.960
+      J. Risdon   RB         11.809      0.479      0.479   32.857
+        C. Cook   GK         11.608      0.547      0.512   13.612
+A. Burke-Gilroy   LB          9.902      0.506      0.528   35.852
+
+3. defender while engaging the carrier (moving > 1 m/s): mean angle (deg) between shoulders and movement, shoulders and carrier, head and carrier
+               body_vs_move       body_vs_carrier       head_vs_carrier      
+                       mean count            mean count            mean count
+subtype                                                                      
+counter_press          21.3    60            37.4    60            32.2    60
+other                  41.2   173            42.0   173            34.5   173
+pressing               15.3   174            22.8   174            21.1   174
+pressure               21.4   274            30.5   274            25.9   274
+recovery_press         21.2   218            38.1   218            30.0   218
+EXIT 0

@@ -1,124 +1,79 @@
 #!/usr/bin/env python3
 """Football: who moves whom inside SkillCorner's dynamic events.
 
-Event-anchored dyads, the football counterpart of the basketball matchups:
-  * on_ball_engagement : the ball carrier vs the defender engaging them
-                         (pressing, pressure, counter_press, recovery_press);
-  * pressing chains    : the first presser of a chain vs each later presser
-                         (does the initiator move first?);
+Event-anchored dyads, the football counterpart of the basketball matchups,
+built with the generic `movesync.events` API (anchors -> dyad_lead -> summarise):
+  * on_ball_engagement : ball carrier vs the defender engaging them, by subtype;
+  * pressing chains    : the first presser of a chain vs each later presser;
   * simultaneous engagements on the same carrier: rank-1 vs rank-2 presser;
-  * off_ball_run       : the runner vs the ball carrier, by run type and by
-                         whether the run was targeted / received / led to a shot.
-Each event window is widened by 1 s on both sides. For each class and run
-filter (all runs / >= 1 s / >= 2 s): share of synchronous time in which the
-first-named player moves first (chance 0.5), mean signed delay, bootstrap CI
-clustered by match.
+  * off_ball_run       : runner vs ball carrier, by run type and outcome.
+Windows widened by 1 s on both sides; run filters r0 (all synchronous runs),
+r1 (>= 1 s), r2 (>= 2 s); bootstrap CI clustered by match.
 Usage: python scripts/analysis_events.py
 """
 import sys, time
 from pathlib import Path
 import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _paths import MATCHES, ANALYSIS
-from movesync import SyncConfig, BALL_ID
-from movesync.core import pairwise, run_lengths
+from _paths import MATCHES, ANALYSIS, ROOT
+from movesync import SyncConfig
+from movesync.cache import couplings_for
+from movesync.events import anchors_from_events, dyad_lead, summarise
 from movesync.io.skillcorner_football import HZ, load_match, load_events
 
-RUNS = {"r0": 0, "r1": int(1 * HZ), "r2": int(2 * HZ)}
-PAD = int(1 * HZ)
+RUNS = {"r0": 0.0, "r1": 1.0, "r2": 2.0}
 
 
-def _ok(*vals):
-    return all(v is not None and not (isinstance(v, float) and np.isnan(v)) for v in vals)
-
-
-def dyad_rows(cp, seg, idx, a, b, f0, f1, label, extra, runs, sync):
-    if not _ok(a, b, f0, f1):
-        return []
-    a, b, f0, f1 = int(a), int(b), int(f0), int(f1)
-    key = (min(a, b), max(a, b)); k = idx.get(key)
-    if k is None:
-        return []
-    a0, a1 = max(f0 - seg.frame0 - PAD, 0), min(f1 - seg.frame0 + PAD, seg.n_frames - 1)
-    if a1 <= a0:
-        return []
-    out = []
-    for tag, mr in RUNS.items():
-        m = sync[k, a0:a1 + 1]
-        if mr > 1:
-            m = m & (runs[k, a0:a1 + 1] >= mr)
-        n = int(m.sum())
-        if n == 0:
-            continue
-        tau = cp.tau[k, a0:a1 + 1][m].astype(float) / HZ
-        if key[0] != a:
-            tau = -tau
-        out.append(dict(label=label, run=tag, sync=n, a_leads=int((tau > 0).sum()), b_leads=int((tau < 0).sum()),
-                        tau_sum=float(tau.sum()), **extra))
-    return out
+def anchors_for(ev: pd.DataFrame) -> pd.DataFrame:
+    eng = ev[ev.event_type == "on_ball_engagement"]
+    a1 = anchors_from_events(eng, a="player_in_possession_id", b="player_id", keep=["event_subtype"])
+    a1["label"] = "carrier vs engaging defender"; a1["kind"] = a1.pop("event_subtype").astype(str)
+    rows = []
+    ch = eng[eng.pressing_chain == True].dropna(subset=["pressing_chain_index", "index_in_pressing_chain"])
+    for (per, cid), c in ch.groupby(["period", "pressing_chain_index"]):
+        c = c.sort_values("index_in_pressing_chain"); first = c.iloc[0]
+        for r in c.iloc[1:].itertuples():
+            rows.append(dict(period=int(per), frame_start=int(first.frame_start), frame_end=int(r.frame_end), a=int(first.player_id), b=int(r.player_id),
+                             label="chain initiator vs later presser", kind=f"chain len {int(first.pressing_chain_length)}"))
+    sim = eng[eng.simultaneous_defensive_engagement_same_target == True]
+    for (per, pid_c, fs), s in sim.groupby(["period", "player_in_possession_id", "frame_start"]):
+        s = s.sort_values("simultaneous_defensive_engagement_same_target_rank")
+        if len(s) >= 2:
+            x, y = s.iloc[0], s.iloc[1]
+            rows.append(dict(period=int(per), frame_start=int(min(x.frame_start, y.frame_start)), frame_end=int(max(x.frame_end, y.frame_end)),
+                             a=int(x.player_id), b=int(y.player_id), label="first presser vs second presser (same carrier)", kind=""))
+    run = ev[ev.event_type == "off_ball_run"]
+    a3 = anchors_from_events(run, a="player_id", b="player_in_possession_id", keep=["event_subtype", "targeted", "received", "lead_to_shot"])
+    a3["label"] = "runner vs ball carrier"
+    a3["kind"] = np.where(a3.received.astype(bool), "received", np.where(a3.targeted.astype(bool), "targeted, not received", "not targeted"))
+    a3["subtype"] = a3.pop("event_subtype").astype(str); a3["shot"] = a3.pop("lead_to_shot").astype(bool); a3 = a3.drop(columns=["targeted", "received"])
+    return pd.concat([a1, pd.DataFrame(rows), a3], ignore_index=True)
 
 
 def main():
     cfg = SyncConfig(hz=HZ, window_s=2.0, cmin=0.99, tau_max_s=2.0)
-    rows = []; t0 = time.time()
+    parts, t0 = [], time.time()
     for d in sorted(MATCHES.glob("*")):
         if not d.is_dir() or d.name.startswith(".") or not (d / f"{d.name}_tracking_extrapolated.jsonl").exists():
             continue
-        m = load_match(d, verbose=False); ev = load_events(d)
-        eng = ev[ev.event_type == "on_ball_engagement"]; run = ev[ev.event_type == "off_ball_run"]
-        for per, seg in sorted(m.segments.items()):
-            cp = pairwise(seg, cfg); sync = cp.sync(cfg.cmin) & cp.together
-            runs = run_lengths(sync)
-            idx = {(int(i), int(j)): k for k, (i, j) in enumerate(cp.pairs)}
-            g = dict(game=m.match_id, period=per)
-            e = eng[eng.period == per]
-            for r in e.itertuples():
-                rows += dyad_rows(cp, seg, idx, r.player_in_possession_id, r.player_id, r.frame_start, r.frame_end,
-                                  f"carrier vs engaging defender", dict(g, kind=str(r.event_subtype)), runs, sync)
-            # pressing chains: initiator vs later pressers
-            ch = e[e.pressing_chain == True].dropna(subset=["pressing_chain_index", "index_in_pressing_chain"])
-            for cid, c in ch.groupby("pressing_chain_index"):
-                c = c.sort_values("index_in_pressing_chain")
-                first = c.iloc[0]
-                for r in c.iloc[1:].itertuples():
-                    rows += dyad_rows(cp, seg, idx, first.player_id, r.player_id, first.frame_start, r.frame_end,
-                                      "chain initiator vs later presser", dict(g, kind=f"chain len {int(first.pressing_chain_length)}"), runs, sync)
-            # simultaneous engagements on the same carrier: rank 1 vs rank 2
-            sim = e[e.simultaneous_defensive_engagement_same_target == True]
-            for (pid_c, fs), s in sim.groupby(["player_in_possession_id", "frame_start"]):
-                s = s.sort_values("simultaneous_defensive_engagement_same_target_rank")
-                if len(s) >= 2:
-                    a_, b_ = s.iloc[0], s.iloc[1]
-                    rows += dyad_rows(cp, seg, idx, a_.player_id, b_.player_id, min(a_.frame_start, b_.frame_start), max(a_.frame_end, b_.frame_end),
-                                      "first presser vs second presser (same carrier)", dict(g, kind=""), runs, sync)
-            for r in run[run.period == per].itertuples():
-                status = "received" if bool(r.received) else ("targeted, not received" if bool(r.targeted) else "not targeted")
-                rows += dyad_rows(cp, seg, idx, r.player_id, r.player_in_possession_id, r.frame_start, r.frame_end,
-                                  "runner vs ball carrier", dict(g, kind=status, subtype=str(r.event_subtype), shot=bool(r.lead_to_shot)), runs, sync)
+        m = load_match(d, verbose=False)
+        cps = couplings_for(m, cfg, ROOT / "outputs" / "cache")
+        anchors = anchors_for(load_events(d))
+        for tag, min_run in RUNS.items():
+            t = dyad_lead(m, cps, anchors, cfg, pad_s=1.0, min_run_s=min_run)
+            t["run"] = tag; parts.append(t)
         print(f"match {m.match_id} ({time.time()-t0:.0f}s)")
-    df = pd.DataFrame(rows)
-    df["kind"] = df["kind"].fillna(""); df["subtype"] = df.get("subtype", pd.Series(index=df.index, dtype=object)).fillna("")
+    df = pd.concat(parts, ignore_index=True)
+    df["kind"] = df.kind.fillna(""); df["subtype"] = df.get("subtype", pd.Series(index=df.index, dtype=object)).fillna("")
     df.to_csv(ANALYSIS / "event_dyad_rows.csv", index=False)
-    rng = np.random.default_rng(5)
-    def summarise(d):
-        games = d.game.unique()
-        def stat(s):
-            den = s.a_leads.sum() + s.b_leads.sum()
-            return (s.a_leads.sum() / den if den else np.nan), s.tau_sum.sum() / s.sync.sum()
-        est = stat(d); boots = []
-        for _ in range(1000):
-            pick = rng.choice(games, len(games), replace=True)
-            boots.append(stat(pd.concat([d[d.game == gm] for gm in pick]))[0])
-        return pd.Series(dict(n_dyads=len(d), n_games=len(games), sync_frames=int(d.sync.sum()), a_leads=est[0],
-                              ci_low=np.nanpercentile(boots, 2.5), ci_high=np.nanpercentile(boots, 97.5), mean_tau_s=est[1]))
-    summ = df.groupby(["label", "kind", "run"]).apply(summarise, include_groups=False).reset_index()
-    summ.to_csv(ANALYSIS / "event_dyad_summary.csv", index=False)
-    sub = df[df.label == "runner vs ball carrier"].groupby(["subtype", "kind", "run"]).apply(summarise, include_groups=False).reset_index()
-    sub.to_csv(ANALYSIS / "event_run_subtypes.csv", index=False)
+
+    def legacy(s):   # column names shared with the figure script
+        return s.rename(columns={"lead_share": "a_leads", "n_anchors": "n_dyads", "n_clusters": "n_games"})
+    summ = legacy(summarise(df, by=["label", "kind", "run"], seed=5)); summ.to_csv(ANALYSIS / "event_dyad_summary.csv", index=False)
+    sub = legacy(summarise(df[df.label == "runner vs ball carrier"], by=["subtype", "kind", "run"], seed=5)); sub.to_csv(ANALYSIS / "event_run_subtypes.csv", index=False)
     pd.set_option("display.width", 220)
     print("\n== all runs (r0)"); print(summ[summ.run == "r0"].round(3).to_string(index=False))
-    print("\n== runs >= 2 s (r2)"); print(summ[summ.run == "r2"].round(3).to_string(index=False))
-    print("\n== off-ball run subtypes (r0, received vs not)"); print(sub[(sub.run == "r0") & (sub.n_dyads >= 30)].round(3).to_string(index=False))
+    print("\n== off-ball run subtypes (r0)"); print(sub[(sub.run == "r0") & (sub.n_dyads >= 30)].round(3).to_string(index=False))
 
 
 if __name__ == "__main__":
