@@ -1,16 +1,16 @@
 # Who moves whom: every footballer has a leadership signature
 
-*Analytics Cup 2.0 entry, football (A-League 2024/25). Draft README, numbers from the 20-match open data; to be frozen with the final run.*
+*Analytics Cup 2.0 entry, football (A-League 2024/25, SkillCorner open data, 20 matches). One sentence: from broadcast tracking alone we read, for every pair of players, who moved first, and that tendency turns out to be a stable, measurable property of the individual.*
 
 ## The question
 
-Tracking data tells us where players are. It rarely tells us who **initiates** movement and who **responds**. When a defensive line steps up, somebody moved first. When two midfielders drop together, one of them is reacting to the other. This project reads that direction of influence from broadcast tracking, for every pair of players, and asks a simple question: is "who moves whom" a stable property of the player?
+Tracking data says where players are. It rarely says who **initiates** a movement and who **responds**. When a line steps up, somebody moved first; when two midfielders drop together, one is reacting to the other. We measure that direction of precedence for every pair, in every phase, and ask whether it is a property of the player or of the situation.
 
 ## The method in one paragraph
 
-For every pair of players we compare their directions of motion over a short window (2 s) and allow a time delay of up to ±2 s between them. When the two directions align almost perfectly (correlation ≥ 0.99), the pair is in a *highly correlated segment*; the sign of the best delay says who moved first (Marcelino et al., 2020, *Chaos, Solitons & Fractals*). Pooled over a match, each player gets a **lead share**: the fraction of synchronous time in which they moved first, against teammates and against opponents, in and out of possession. Chance is exactly 0.5. `movesync` implements this for SkillCorner's football (10 fps) and basketball (25 fps) formats with one kernel.
+For every pair we compare directions of motion over a 2 s window, allowing a delay of up to ±2 s between the two. When the directions align almost perfectly (correlation ≥ 0.99) the pair is in a *highly correlated segment*, and the sign of the best delay says who moved first (Marcelino et al., 2020). Pooled over a match each player gets a **lead share**: the fraction of synchronous time in which they moved first, against teammates and against opponents, in and out of possession. Chance is exactly 0.5. The `movesync` package does this with one kernel for SkillCorner's football (10 fps) and basketball (25 fps) data, and for anything kloppy can load.
 
-Two methodological points matter and are tested, not assumed. First, broadcast tracking is heavily smoothed, so the *amount* of synchrony is only 1.3 to 2× what two unrelated players produce by chance; we therefore never use it as a headline. Second, the *direction* of synchrony is specific: when every player is circularly time-shifted by an independent offset (which keeps each player's own kinematics and destroys all coordination), every result below collapses to chance.
+What is new relative to the 2020 paper, which used five club matches of stadium tracking: the direction of the delay is the primary quantity, not the amount of synchrony; a null model that keeps each player's own movement and destroys the coupling; test-retest and identification statistics for the individual; and the same code on a second sport. Two checks drive the design. Broadcast tracking is heavily smoothed, so the *amount* of synchrony is only 1.3 to 2× chance and is never used as a headline. The *direction* is specific: when every player is circularly time-shifted by an independent offset, every result below collapses to chance.
 
 ![Figure 1: arrows point to the player who moves first](outputs/media/play.gif)
 
@@ -18,34 +18,34 @@ Two methodological points matter and are tested, not assumed. First, broadcast t
 
 ## What we found
 
-**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow, and the pattern is strongest in the team's own possession, where the line stepping up moves everybody else (centre backs 0.56, strikers 0.47). The anatomy also depends on the phase: a deep block is pulled from the back (centre backs 0.57, goalkeeper 0.69), a defensive transition from the front (strikers 0.57 to 0.64).
+**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow. The pattern is clearest in the team's own possession, where the line stepping up moves everybody else (centre backs 0.55, strikers 0.47). It also depends on the phase: a deep block is pulled from the back (goalkeeper 0.64, centre backs 0.57), a defensive transition or counter from the front (strikers 0.56 to 0.59). Keeping only long synchronous runs sharpens every one of these contrasts.
 
-**It is a stable individual signature (Fig. 2B, C).** Across a player's first three matches the lead share has a test-retest reliability of ICC 0.42 to 0.52 for the in-possession dimensions (95% CI 0.28 to 0.61, n = 99 players), and a player's second match correlates 0.49 with their first (n = 170). Out of possession, leadership is more situational (ICC 0.17 to 0.27). A player can be recognised from one match's six-number profile among 170 candidates five times more often than chance. Under the shifted null all of these fall to zero.
+**It is a stable individual signature (Fig. 2B, C).** Across a player's first three matches the in-possession lead shares have a test-retest reliability of ICC 0.45 to 0.52 (95% CI 0.33 to 0.61, n = 99 players), the all-play shares 0.42 to 0.44, and a player's second match correlates 0.49 with the first (n = 170). Out of possession, who moves first is more situational (ICC 0.17 to 0.27). A player can be recognised from one match's six-number profile among 170 candidates five times more often than chance. Under the shifted null, every ICC falls to between −0.02 and 0.10 and recognition to chance.
 
-**Teams differ in how concentrated leadership is.** The top player holds 12.5% of a team's lead time (6.5% if uniform; Gini 0.32), but the directed network itself is only weakly stable from match to match (r = 0.15): the signature belongs to the player, not to the line-up.
+**Teams differ in how concentrated it is.** The top player holds 12.5% of a team's lead time (6.5% if uniform; Gini 0.32). The directed network itself is only weakly stable from match to match (r = 0.15): the signature belongs to the player, not to the line-up.
 
 ![Figure 2](outputs/figures/fig2.png)
 
 *Figure 2. (A) Lead share vs teammates by role, own and opponent possession, bootstrap 95% CI. (B) Reliability across three matches of each profile dimension, real data vs the independently shifted null. (C) Lead share vs teammates, first vs second match.*
 
-## Why it matters
+## In practice
 
-Coaches know who their "organisers" are; this gives them a number for it, from video alone, in both phases, and a way to see whether a signing's leadership profile fits the role they are bought for. For analysts, it adds a direction to pairwise coordination, which proximity, pitch control and pressing metrics do not carry. For researchers, the null-model result is a caution about reading synchrony counts from smoothed broadcast tracking.
+In 26 of the 40 team-matches, the player who most often moved first while the team sat in a low block was the goalkeeper or a centre back; in the other 14 it was someone else, and a coach can see who. The same table says whether a designated organiser actually organises, how a signing's profile compares with the player they replace, and which phase a team's leadership comes from. Across 27 detector settings (window, threshold, delay range) no result changes sign (`outputs/analysis/sensitivity.csv`).
+
+Two limits. Moving first is precedence, not proof of causation: the pass that reaches a player is one reason the receiver moves last. And only frames in which both players are in shot count, which keeps extrapolated positions out of the kernel at the price of some off-ball time.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/rmarcelino4/movesync.git && pip install -e "movesync[fast,viz]"
 git clone https://github.com/rmarcelino4/analytics-cup-2027-football.git && cd analytics-cup-2027-football
-# fetch the SkillCorner football open data (movesync/scripts/fetch_data.md), then:
-export SKILLCORNER_FOOTBALL=/path/to/opendata/data
-./run.sh            # kernel + tables (20 matches), shifted null, analyses, figure 2, animation (~25 min)
+python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+python -m movesync.fetch_data --dest data --football      # SkillCorner open data, ~2 GB
+export SKILLCORNER_FOOTBALL=$PWD/data/opendata/data
+./run.sh      # kernel + tables, shifted null, analyses, figure 2, animation (~25 min on a laptop)
 ```
 
-Each step is a plain script in `scripts/`; `outputs/analysis/` holds every number quoted above as CSV.
-
-Everything runs on CPU in a clean environment (Python ≥ 3.10; numpy, pandas, scipy, pyarrow; matplotlib and mplsoccer for figures). Only the SkillCorner open data are used. All code was written for this competition; the kernel re-implements the author's published 2020 method, and an earlier private implementation for a different dataset was neither used nor copied.
+Each step is a plain script in `scripts/`; `outputs/analysis/` holds every number above as CSV. Python ≥ 3.10, CPU only, no proprietary software. Only the SkillCorner open data are used. All code was written for this competition; the kernel re-implements the author's published 2020 method, and an earlier private implementation for a different dataset was neither used nor copied.
 
 ## Licence and citation
 
-MIT. Please cite this repository and Marcelino et al. (2020), doi:10.1016/j.chaos.2020.109831.
+MIT. Please cite this repository and Marcelino et al. (2020), *Chaos, Solitons & Fractals* 138:109831, doi:10.1016/j.chaos.2020.109831.
