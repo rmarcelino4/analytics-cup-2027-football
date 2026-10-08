@@ -2,8 +2,9 @@
 """README figure 2 (the animation is figure 1).
 
 Football: (A) role anatomy of leadership, own vs opponent possession;
-          (B) the individual trait: ICC per dimension, real vs shifted null;
-          (C) a player's lead share in one match vs the next.
+          (B) who moves whom inside the dynamic events (press, pressing chains, runs);
+          (C) the individual trait: ICC per dimension, real vs shifted null;
+          (D) a player's lead share in one match vs the next.
 Usage: python scripts/figures.py
 """
 import sys
@@ -42,7 +43,9 @@ def football():
     prof = pd.read_csv(AN / "signature_profiles_r0.csv")
     icc = pd.read_csv(AN / "signature_icc_r0.csv")
     icc_null = pd.read_csv(AN / "signature_icc_r0_null.csv")
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), gridspec_kw=dict(width_ratios=[1.15, 1.1, 0.9]))
+    ev = pd.read_csv(AN / "event_dyad_summary.csv")
+    fig, axes = plt.subplots(2, 2, figsize=(12.5, 8.6), gridspec_kw=dict(width_ratios=[1.0, 1.0], height_ratios=[1.0, 1.0]))
+    axes = axes.ravel()
 
     # A. role anatomy
     ax = axes[0]
@@ -66,8 +69,34 @@ def football():
     ax.set_title("Who moves the team, by role", loc="left", fontsize=10, color=INK, pad=22)
     panel_label(ax, "A")
 
-    # B. ICC real vs null
+    # B. event-anchored dyads
     ax = axes[1]
+    d = ev[ev.run == "r0"].copy(); d["kind"] = d.kind.fillna("")
+    lab = {("carrier vs engaging defender", "pressing"): "ball carrier  vs  defender pressing them",
+           ("carrier vs engaging defender", "recovery_press"): "ball carrier  vs  defender in a recovery press",
+           ("carrier vs engaging defender", "pressure"): "ball carrier  vs  defender applying pressure",
+           ("carrier vs engaging defender", "counter_press"): "ball carrier  vs  defender counter-pressing",
+           ("chain initiator vs later presser", "chain len 2"): "first presser  vs  second (chains of 2)",
+           ("chain initiator vs later presser", "chain len 3"): "first presser  vs  later pressers (chains of 3)",
+           ("runner vs ball carrier", "received"): "off-ball runner  vs  carrier, run received",
+           ("runner vs ball carrier", "targeted, not received"): "off-ball runner  vs  carrier, targeted not received",
+           ("runner vs ball carrier", "not targeted"): "off-ball runner  vs  carrier, run not targeted"}
+    d["label"] = [lab.get((a, b)) for a, b in zip(d.label, d.kind)]
+    d = d.dropna(subset=["label"]).sort_values("a_leads", ascending=True)
+    y = np.arange(len(d))
+    ax.axvline(0.5, color=MUTED, lw=1, ls="--", zorder=1)
+    ax.hlines(y, d.ci_low, d.ci_high, color=ACCENT, lw=2, zorder=2)
+    ax.plot(d.a_leads, y, "o", ms=7, color=ACCENT, mec="white", mew=1, zorder=3)
+    for yi, n in enumerate(d.n_dyads):
+        ax.text(1.01, yi, f"n = {int(n):,}", va="center", ha="left", fontsize=7.5, color=MUTED, clip_on=False, transform=ax.get_yaxis_transform())
+    ax.set_yticks(y); ax.set_yticklabels(d.label, fontsize=8)
+    ax.set_xlabel("share of synchronous time in which the first-named player moves first (0.5 = chance)")
+    ax.set_xlim(0.3, 0.8); ax.grid(axis="x", color=GRID, lw=0.8); ax.set_axisbelow(True)
+    ax.set_title("Who moves whom inside the events (20 matches, 95% CI by match)", loc="left", fontsize=10, color=INK)
+    panel_label(ax, "B")
+
+    # C. ICC real vs null
+    ax = axes[2]
     dims = [("lead|team_off", "lead vs teammates, own possession"), ("lead|opp_off", "lead vs opponents, own possession"),
             ("lead|opp", "lead vs opponents, all play"), ("lead|team", "lead vs teammates, all play"),
             ("lead|opp_def", "lead vs opponents, opponent poss."), ("lead|team_def", "lead vs teammates, opponent poss."),
@@ -83,10 +112,10 @@ def football():
     ax.set_xlim(-0.2, 0.85); ax.grid(axis="x", color=GRID, lw=0.8); ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, fontsize=8, handletextpad=0.4, columnspacing=1.2)
     ax.set_title("A stable individual signature (n = 99 players)", loc="left", fontsize=10, color=INK, pad=22)
-    panel_label(ax, "B")
+    panel_label(ax, "C")
 
-    # C. appearance 1 vs 2
-    ax = axes[2]
+    # D. appearance 1 vs 2
+    ax = axes[3]
     a1 = prof[prof.appearance == 1].set_index("player_id")["lead|team"]
     a2 = prof[prof.appearance == 2].set_index("player_id")["lead|team"]
     c = a1.index.intersection(a2.index)
@@ -97,12 +126,12 @@ def football():
     ax.axhline(0.5, color=MUTED, lw=0.8, ls="--"); ax.axvline(0.5, color=MUTED, lw=0.8, ls="--")
     ax.scatter(x, yv, s=18, color=ACCENT, alpha=0.6, edgecolor="white", lw=0.5, zorder=3)
     ax.set_xlabel("lead share vs teammates, 1st match"); ax.set_ylabel("2nd match")
-    ax.set_xlim(0.38, 0.64); ax.set_ylim(0.38, 0.64); ax.set_aspect("equal")
+    ax.set_xlim(0.38, 0.64); ax.set_ylim(0.38, 0.64); ax.set_aspect("equal", adjustable="box")
     ax.text(0.03, 0.95, f"r = {r:.2f}\n{len(x)} players", transform=ax.transAxes, va="top", color=INK)
     ax.set_title("Same player, next match", loc="left", fontsize=10, color=INK)
-    panel_label(ax, "C")
+    panel_label(ax, "D")
 
-    fig.tight_layout(w_pad=2.5)
+    fig.tight_layout(w_pad=3.0, h_pad=2.5)
     for ext in ("png", "pdf"):
         fig.savefig(OUT / f"fig2.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)

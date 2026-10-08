@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Full pipeline of the football entry. Needs: the movesync package installed,
 # the SkillCorner football open data (SKILLCORNER_FOOTBALL=<.../opendata/data>,
-# default ../opendata-master/data). Runtime on a laptop: ~25 min.
+# default ../opendata-master/data). Runtime on a laptop: ~35 min.
 set -e
 cd "$(dirname "$0")"
 PY=${PYTHON:-python}
@@ -17,6 +17,7 @@ $PY scripts/analysis_football.py
 $PY scripts/analysis_signature.py
 $PY scripts/analysis_signature.py --root outputs/tables_null/football --tag _null
 $PY scripts/analysis_splithalf.py
+$PY scripts/analysis_events.py
 $PY scripts/figures.py
 $PY scripts/make_play_animation.py 1874553 --out outputs/media/play.gif
 echo "football entry: done"
