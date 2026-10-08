@@ -1,0 +1,11 @@
+# the package (pin to the tagged release once public):
+# movesync @ git+https://github.com/rmarcelino4/movesync.git@v0.1.0
+movesync @ file://../movesync
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+pyarrow>=14
+matplotlib>=3.8
+mplsoccer>=1.2
+orjson>=3.9
+pytest>=7
