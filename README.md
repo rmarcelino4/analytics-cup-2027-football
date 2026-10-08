@@ -18,9 +18,9 @@ New relative to the 2020 paper: the direction of the delay as the primary quanti
 
 ## What we found
 
-**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow. Clearest in own possession, where the line stepping up moves everybody else (centre backs 0.55, strikers 0.47). By phase, a deep block is pulled from the back (goalkeeper 0.64, centre backs 0.57), a defensive transition or counter from the front (strikers 0.56 to 0.59).
+**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow. Clearest in own possession, where the line stepping up moves everyone (centre backs 0.55, strikers 0.47). By phase, a deep block is pulled from the back (goalkeeper 0.64, centre backs 0.57), a defensive transition or counter from the front (strikers 0.56 to 0.59).
 
-**The ball carrier moves the press, and the runs that get the ball are the ones that moved first (Fig. 2B).** Inside SkillCorner's dynamic events, a defender pressing the carrier reacts to them 72% of the time [69, 75], 0.4 s behind; in a counter-press that falls to 59% [55, 63]. The first presser of a short chain moves before the later ones (62% in chains of two). Off the ball, a run that is not targeted follows the carrier (runner first only 39% [37, 40], 0.27 s behind); a received run starts level with it (50% [47, 54]).
+**The ball carrier moves the press, and the runs that get the ball moved first (Fig. 2B).** Inside SkillCorner's dynamic events, a defender pressing the carrier reacts to them 72% of the time [69, 75], 0.4 s behind; in a counter-press that falls to 59% [55, 63]. The first presser of a short chain moves before the later ones (62% in chains of two). Off the ball, a run that is not targeted follows the carrier (runner first only 39% [37, 40], 0.27 s behind); a received run starts level with it (50% [47, 54]).
 
 **Seeing tends to precede following (body pose, one match).** With SkillCorner's new body pose, in the second before a synchronous run the follower's head points within 60° of the leader 52% of the time [51.5, 52.9], the leader's at the follower 48%, either at a random player 46% (14,000 runs).
 
