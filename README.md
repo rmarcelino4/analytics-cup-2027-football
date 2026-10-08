@@ -10,7 +10,7 @@ Tracking data says where players are, rarely who **initiates** a movement and wh
 
 For every pair we compare directions of motion over a 2 s window, allowing a delay of up to ±2 s between the two. When the directions align almost perfectly (correlation ≥ 0.99) the pair is in a *highly correlated segment*, and the sign of the best delay says who moved first (Marcelino et al., 2020). Pooled over a match each player gets a **lead share**: the fraction of synchronous time in which they moved first, against teammates and opponents, in and out of possession. Chance is 0.5. The `movesync` package does this with one kernel for SkillCorner's football (10 fps) and basketball (25 fps) data, and for anything kloppy can load.
 
-What is new relative to the 2020 paper, which used five club matches of stadium tracking: the direction of the delay is the primary quantity, not the amount of synchrony; dyads anchored in SkillCorner's dynamic events; a null model that keeps each player's own movement and destroys the coupling; test-retest and identification statistics for the individual; and the same code on a second sport. Broadcast tracking is heavily smoothed, so the *amount* of synchrony is only 1.3 to 2× chance and is never used as a headline. The *direction* is specific: when every player is circularly time-shifted by an independent offset, every result below collapses to chance.
+New relative to the 2020 paper (five club matches of stadium tracking): the direction of the delay as the primary quantity, not the amount of synchrony; dyads anchored in SkillCorner's dynamic events; a null model that keeps each player's own movement and destroys the coupling; test-retest and identification statistics for the individual; the same code on a second sport. Broadcast tracking is heavily smoothed, so the *amount* of synchrony is only 1.3 to 2× chance and is never used as a headline. The *direction* is specific: when every player is circularly time-shifted by an independent offset, every result below collapses to chance.
 
 ![Figure 1: arrows point to the player who moves first](outputs/media/play.gif)
 
@@ -18,11 +18,11 @@ What is new relative to the 2020 paper, which used five club matches of stadium 
 
 ## What we found
 
-**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow. The pattern is clearest in the team's own possession, where the line stepping up moves everybody else (centre backs 0.55, strikers 0.47). It also depends on the phase: a deep block is pulled from the back (goalkeeper 0.64, centre backs 0.57), a defensive transition or counter from the front (strikers 0.56 to 0.59).
+**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow. The pattern is clearest in own possession, where the line stepping up moves everybody else (centre backs 0.55, strikers 0.47). By phase, a deep block is pulled from the back (goalkeeper 0.64, centre backs 0.57), a defensive transition or counter from the front (strikers 0.56 to 0.59).
 
 **The ball carrier moves the press, and the runs that get the ball are the ones that moved first (Fig. 2B).** Inside SkillCorner's dynamic events, a defender pressing the carrier is reacting to them 72% of the time [69, 75], 0.4 s behind; in a counter-press that falls to 59% [55, 63], the one press that starts almost with the carrier. The first presser of a short chain moves before the later ones (62% in chains of two). Off the ball, a run that is not targeted follows the carrier's movement (runner first only 39% [37, 40], 0.27 s behind); a run that is received starts level with it (50% [47, 54]), in every run type.
 
-**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches the in-possession lead shares have a test-retest reliability of ICC 0.45 to 0.52 (95% CI 0.33 to 0.61, n = 99 players), the all-play shares 0.42 to 0.44, and a player's second match correlates 0.49 with the first (n = 170). Out of possession, who moves first is more situational (ICC 0.17 to 0.27). A player can be recognised from one match's six-number profile among 170 candidates five times more often than chance. Under the shifted null, every ICC falls to between −0.02 and 0.10 and recognition to chance.
+**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches the in-possession lead shares have test-retest ICC 0.45 to 0.52 (95% CI 0.33 to 0.61, n = 99), the all-play shares 0.42 to 0.44, and a second match correlates 0.49 with the first (n = 170). Out of possession, who moves first is more situational (ICC 0.17 to 0.27). A player is recognised from one match's six-number profile among 170 candidates five times more often than chance. Under the shifted null, every ICC falls to between −0.02 and 0.10 and recognition to chance.
 
 **Teams differ in how concentrated it is.** The top player holds 12.5% of a team's lead time, against 6.5% if shared evenly. The directed network itself is only weakly stable from match to match (r = 0.15): the signature belongs to the player, not to the line-up.
 
@@ -32,7 +32,7 @@ What is new relative to the 2020 paper, which used five club matches of stadium 
 
 ## In practice
 
-In 26 of the 40 team-matches, the player who most often moved first in a low block was the goalkeeper or a centre back; in the other 14 it was someone else, and a coach can see who. The same tables say whether a designated organiser organises, how a signing compares with the player they replace, and which runs a team's carriers reward. Across 27 detector settings no result changes sign (`outputs/analysis/sensitivity*.csv`).
+In 26 of 40 team-matches the player who most often moved first in a low block was the goalkeeper or a centre back; in the other 14 a coach can see who it was. The same tables say whether a designated organiser organises, how a signing compares with the player they replace, and which runs a team's carriers reward. Across 27 detector settings no result changes sign (`outputs/analysis/sensitivity*.csv`).
 
 Two limits. Moving first is precedence, not proof of causation. And only frames with both players in shot count, which keeps extrapolated positions out at the price of some off-ball time.
 
