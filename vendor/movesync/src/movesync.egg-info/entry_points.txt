@@ -1,0 +1,2 @@
+[console_scripts]
+movesync = movesync.cli:main

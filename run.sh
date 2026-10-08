@@ -5,8 +5,9 @@
 set -e
 cd "$(dirname "$0")"
 PY=${PYTHON:-python}
-# the method lives in the movesync package; install the tagged release if it is missing
-$PY -c "import movesync" 2>/dev/null || $PY -m pip install "movesync @ git+https://github.com/rmarcelino4/movesync.git@v0.1.0"
+# the method lives in the movesync package; a snapshot is vendored here (vendor/movesync), the
+# development repository is https://github.com/rmarcelino4/movesync
+$PY -c "import movesync" 2>/dev/null || $PY -m pip install -e vendor/movesync
 DATA=${SKILLCORNER_FOOTBALL:-../opendata-master/data}
 for d in $DATA/matches/*/; do
   id=$(basename $d); [ -f outputs/tables/football/$id/pairs.parquet ] && continue
