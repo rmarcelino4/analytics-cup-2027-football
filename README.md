@@ -12,21 +12,21 @@ For every pair we compare directions of motion over a 2 s window, allowing a del
 
 New relative to the 2020 paper: the direction of the delay as the primary quantity, not the amount of synchrony; dyads anchored in SkillCorner's dynamic events; a null model that keeps each player's own movement and destroys the coupling; test-retest and identification statistics for the individual; the same code on a second sport. Broadcast tracking is heavily smoothed, so the *amount* of synchrony is only 1.3 to 2× chance and is never used as a headline. The *direction* is specific: when every player is circularly time-shifted by an independent offset, every result below collapses to chance.
 
-![Figure 1: arrows point to the player who moves first](outputs/media/play.gif)
+![Figure 1: arrows point to the player who moves first](outputs/media/fig1.gif)
 
-*Figure 1. Ten seconds of a low block. Arrows point to the player who moves first (ringed) from the one who follows; runs of 2 s or more.*
+*Figure 1. Arrows point to the player who moves first (ringed) from the one who follows; runs of 2 s or more. (A) Tracking only, a low block. (B) With SkillCorner's body pose: wedge = where the head points, bar = the shoulder line.*
 
 ## What we found
 
 **Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow. Clearest in own possession, where the line stepping up moves everybody else (centre backs 0.55, strikers 0.47). By phase, a deep block is pulled from the back (goalkeeper 0.64, centre backs 0.57), a defensive transition or counter from the front (strikers 0.56 to 0.59).
 
-**The ball carrier moves the press, and the runs that get the ball are the ones that moved first (Fig. 2B).** Inside SkillCorner's dynamic events, a defender pressing the carrier is reacting to them 72% of the time [69, 75], 0.4 s behind; in a counter-press that falls to 59% [55, 63]. The first presser of a short chain moves before the later ones (62% in chains of two). Off the ball, a run that is not targeted follows the carrier's movement (runner first only 39% [37, 40], 0.27 s behind); a run that is received starts level with it (50% [47, 54]).
+**The ball carrier moves the press, and the runs that get the ball are the ones that moved first (Fig. 2B).** Inside SkillCorner's dynamic events, a defender pressing the carrier reacts to them 72% of the time [69, 75], 0.4 s behind; in a counter-press that falls to 59% [55, 63]. The first presser of a short chain moves before the later ones (62% in chains of two). Off the ball, a run that is not targeted follows the carrier (runner first only 39% [37, 40], 0.27 s behind); a received run starts level with it (50% [47, 54]).
 
 **Seeing tends to precede following (body pose, one match).** With SkillCorner's new body pose, in the second before a synchronous run the follower's head points within 60° of the leader 52% of the time [51.5, 52.9], the leader's at the follower 48%, either at a random player 46% (14,000 runs).
 
-**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches the in-possession lead shares have test-retest ICC 0.45 to 0.52 (95% CI 0.33 to 0.61, n = 99), the all-play shares 0.42 to 0.44, and a second match correlates 0.49 with the first (n = 170). Out of possession, who moves first is more situational (ICC 0.17 to 0.27). One match's six-number profile identifies a player among 170 five times more often than chance. Under the shifted null every ICC falls to between −0.02 and 0.10 and recognition to chance.
+**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches, in-possession lead shares have test-retest ICC 0.45 to 0.52 (95% CI 0.33 to 0.61, n = 99), the all-play shares 0.42 to 0.44, and a second match correlates 0.49 with the first (n = 170). Out of possession, who moves first is more situational (ICC 0.17 to 0.27). One match's six-number profile identifies a player among 170 five times more often than chance. Under the shifted null every ICC falls to between −0.02 and 0.10 and recognition to chance.
 
-**Teams differ in how concentrated it is.** The top player holds 12.5% of a team's lead time, against 6.5% if shared evenly; the directed network is only weakly stable from match to match (r = 0.15): the signature belongs to the player, not to the line-up.
+**Teams differ in how concentrated it is.** The top player holds 12.5% of a team's lead time, against 6.5% if shared evenly; the directed network is only weakly stable from match to match (r = 0.15): the signature belongs to the player, not the line-up.
 
 ![Figure 2](outputs/figures/fig2.png)
 

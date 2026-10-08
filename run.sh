@@ -23,7 +23,9 @@ POSE=${SKILLCORNER_POSE:-$DATA/bodypose/1925299.jsonl}
 if [ -f "$POSE" ]; then
   [ -f outputs/pose/pose_1925299.parquet ] || $PY -m movesync.pose "$POSE" --out outputs/pose/pose_1925299.parquet
   $PY scripts/analysis_pose.py
+  $PY scripts/make_play_animation.py 1925299 --period 1 --phase medium_block --pose outputs/pose/pose_1925299.parquet --out outputs/media/play_pose.gif
 fi
 $PY scripts/figures.py
 $PY scripts/make_play_animation.py 1874553 --out outputs/media/play.gif
+[ -f outputs/media/play_pose.gif ] && $PY scripts/compose_figure1.py     # figure 1 = A (tracking) + B (pose) in one GIF
 echo "football entry: done"
