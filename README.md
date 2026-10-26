@@ -42,10 +42,10 @@ Two limits. Moving first is precedence, not proof of causation. And only frames 
 
 ```bash
 git clone https://github.com/rmarcelino4/analytics-cup-2027-football.git && cd analytics-cup-2027-football
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt   # includes the vendored movesync package
-python -m movesync.fetch_data --dest data --football      # SkillCorner open data, ~2 GB
+python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+python -m movesync.fetch_data --dest data --football      # ~2 GB
 export SKILLCORNER_FOOTBALL=$PWD/data/opendata/data
-./run.sh      # kernel + tables, shifted null, analyses, events, figure 2, animation (~35 min); pose step runs if the pose file is present
+./run.sh      # tables, null, analyses, figures, animation (~35 min; pose step if the pose file exists)
 ```
 
 Every number above is a CSV in `outputs/analysis/`, produced by a script in `scripts/`. Python ≥ 3.10, CPU only, no proprietary software; only the SkillCorner open data are used. All code was written for this competition; the kernel re-implements the author's published 2020 method, and an earlier private implementation for a different dataset was neither used nor copied.
