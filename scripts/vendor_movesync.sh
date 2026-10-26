@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Refresh the vendored copy of the movesync package (so this repository contains
 # all code needed to reproduce the entry). Development happens in the movesync
 # repository; this copies a tagged snapshot into vendor/movesync.

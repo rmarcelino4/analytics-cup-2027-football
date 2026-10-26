@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Full pipeline of the football entry. Needs: the movesync package installed,
 # the SkillCorner football open data (SKILLCORNER_FOOTBALL=<.../opendata/data>,
 # default ../opendata-master/data). Runtime on a laptop: ~35 min.
