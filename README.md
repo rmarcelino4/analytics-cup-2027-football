@@ -18,15 +18,15 @@ New relative to the 2020 paper: the direction of the delay as the primary quanti
 
 ## Findings
 
-**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow, most clearly in own possession, where the line stepping up moves everyone (centre backs 0.55, strikers 0.47). A deep block is pulled from the back (goalkeeper 0.64, centre backs 0.57), a defensive transition or counter from the front (strikers 0.56 to 0.59).
+**Leadership has a role anatomy (Fig. 2A).** Goalkeepers and centre backs move first; strikers, wingers and attacking midfielders follow, most clearly in own possession, where the line stepping up moves everyone (centre backs 0.54, strikers 0.48). A deep block is pulled from the back (goalkeeper 0.63, centre backs 0.56), a defensive transition or counter from the front (strikers 0.55 to 0.60).
 
 **The ball carrier moves the press, and the runs that get the ball moved first (Fig. 2B).** Inside SkillCorner's dynamic events, a defender pressing the carrier reacts to them 72% of the time [69, 75], 0.4 s behind; in a counter-press, 59% [55, 63]. The first presser of a short chain moves before the others (62% in chains of two). Off the ball, a run that is not targeted follows the carrier (runner first only 39% [37, 40], 0.27 s behind); a received run starts level with it (50% [47, 54]).
 
 **Seeing tends to precede following (body pose, one match).** With SkillCorner's new body pose, in the second before a synchronous run the follower's head points within 60° of the leader 52% of the time [51.5, 52.9], the leader's at the follower 48%, either at a random player 46%.
 
-**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches, in-possession lead shares have test-retest ICC 0.45 to 0.52 (95% CI 0.33 to 0.61, n = 99), all-play shares 0.42 to 0.44, and a second match correlates 0.49 with the first (n = 170). Out of possession it is more situational (ICC 0.17 to 0.27). One match's six-number profile identifies a player among 170 five times more often than chance. Under the shifted null every ICC falls to between −0.02 and 0.10 and recognition to chance.
+**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches, in-possession lead shares have test-retest ICC 0.43 to 0.46 (95% CI 0.30 to 0.57, n = 99), all-play shares 0.37 to 0.44, and a second match correlates 0.44 with the first (n = 170). Out of possession it is more situational with teammates (ICC 0.12) than with opponents (0.34). One match's six-number profile identifies a player among 170 three times more often than chance (top five, 12%). Under the shifted null every ICC falls to between −0.02 and 0.10 and recognition to chance.
 
-**Teams differ in how concentrated it is.** The top player holds 12.5% of a team's lead time, against 6.5% if shared evenly; the directed network is only weakly stable from match to match (r = 0.15): the signature belongs to the player, not the line-up.
+**Teams differ in how concentrated it is.** The top player holds 13% of a team's lead time, against 6.5% if shared evenly; the directed network is only weakly stable from match to match (r = 0.11): the signature belongs to the player, not the line-up.
 
 ![Figure 2](outputs/figures/fig2.png)
 
@@ -34,7 +34,7 @@ New relative to the 2020 paper: the direction of the delay as the primary quanti
 
 ## In practice
 
-In 26 of 40 team-matches the player who most often moved first in a low block was the goalkeeper or a centre back; in the other 14 a coach can see who. The same tables say whether a designated organiser organises, how a signing compares with the player replaced, and which runs a team's carriers reward. Across 27 detector settings no result changes sign (`outputs/analysis/sensitivity*.csv`). Any other question is three lines away: `notebooks/ask_a_new_question.ipynb` turns event rows into anchors and runs them over the 20 matches from a cache.
+In 22 of 40 team-matches the player who most often moved first in a low block was the goalkeeper or a centre back; in the other 18 a coach can see who. The same tables say whether a designated organiser organises, how a signing compares with the player replaced, and which runs a team's carriers reward. Across 27 detector settings no result changes sign (`outputs/analysis/sensitivity*.csv`). Any other question is three lines away: `notebooks/ask_a_new_question.ipynb` turns event rows into anchors and runs them over the 20 matches from a cache.
 
 Two limits. Moving first is precedence, not proof of causation. And only frames with both players in shot count, which excludes extrapolated positions at the price of some off-ball time.
 
