@@ -4,5 +4,5 @@
 [pose] 120,000 frames, 1,183,897 player-frames with angles (36s)
 [pose] 140,000 frames, 1,388,211 player-frames with angles (43s)
 [pose] done: 153,252 frames read, 619,992 player x tracking-frame rows (50s)
-wrote analytics-cup-2027-football/outputs/pose/pose_1925299.parquet
+wrote outputs/pose/pose_1925299.parquet
 EXIT 0

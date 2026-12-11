@@ -8,7 +8,7 @@ Deadline: submissions close **2026-12-19 00:01 UTC** (01:01 in Lisbon). Target: 
 | Sport | Football (A-League 2024/25) |
 | Title | Who moves whom: every footballer has a leadership signature |
 | Team | Rui Marcelino (individual) |
-| YouTube video (≤ 3 min, voiced by the author; updated requirement of 10 Nov 2026) | https://youtu.be/... |
+| YouTube video (≤ 3 min, voiced by the author; updated requirement of 10 Nov 2026) | https://youtu.be/qYTidFmIofI |
 | Public GitHub repository | https://github.com/rmarcelino4/analytics-cup-2027-football |
 | Licence | MIT (`LICENSE.md`) |
 | Method package | https://github.com/rmarcelino4/movesync (also vendored in `vendor/movesync`) |
