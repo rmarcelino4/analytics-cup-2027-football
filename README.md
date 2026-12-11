@@ -10,7 +10,7 @@ Tracking data says where players are, rarely who **initiates** a movement and wh
 
 For every pair, directions of motion are compared over a 2 s window, allowing a delay of up to ±2 s. When they align almost perfectly (correlation ≥ 0.99) the pair is in a *highly correlated segment*, and the sign of the best delay says who moved first (Marcelino et al., 2020). Pooled over a match each player gets a **lead share**: the fraction of synchronous time in which they moved first, against teammates and opponents, in and out of possession; chance is 0.5.
 
-New relative to the 2020 paper: the direction of the delay as the primary quantity, not the amount of synchrony; dyads anchored in SkillCorner's dynamic events; a null model that keeps each player's own movement and destroys the coupling; test-retest and identification statistics; a second sport. Broadcast tracking is smoothed, so the *amount* of synchrony is only 1.3 to 2× chance and is never a headline. The *direction* is specific: when every player is time-shifted by an independent offset, every result below collapses to chance.
+New relative to the 2020 paper: the direction of the delay as the primary quantity, not the amount of synchrony; dyads anchored in SkillCorner's dynamic events; a null model that keeps each player's own movement and destroys the coupling; test-retest and identification statistics; a second sport. Broadcast tracking is smoothed, so the *amount* of synchrony is only 1.3 to 2× chance in a one-match pilot and is never a headline. The *direction* is specific: when every player is time-shifted by an independent offset, every result below collapses to chance.
 
 ![Figure 1: arrows point to the player who moves first](outputs/media/fig1.gif)
 
@@ -24,7 +24,7 @@ New relative to the 2020 paper: the direction of the delay as the primary quanti
 
 **Seeing tends to precede following (body pose, one match).** With SkillCorner's new body pose, in the second before a synchronous run the follower's head points within 60° of the leader 52% of the time [51.5, 52.9], the leader's at the follower 48%, either at a random player 46%.
 
-**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches, in-possession lead shares have test-retest ICC 0.43 to 0.46 (95% CI 0.30 to 0.57, n = 99), all-play shares 0.37 to 0.44, and a second match correlates 0.44 with the first (n = 170). Out of possession it is more situational (ICC 0.12 with teammates, 0.34 with opponents). One match's six-number profile identifies a player among 170 three times above chance (top five, 12%). Under the shifted null every ICC falls to between −0.02 and 0.10 and recognition to chance.
+**It is a stable individual signature (Fig. 2C, D).** Across a player's first three matches, in-possession lead shares have test-retest ICC 0.43 to 0.46 (95% CI 0.30 to 0.57, n = 99), all-play shares 0.37 to 0.44, and a second match correlates 0.44 with the first (n = 170). Out of possession it is more situational (ICC 0.12 with teammates, 0.34 with opponents). One match's six-number profile identifies a player among 170 three times above chance (top one 1.8%; top five 12% against 3%). Under the shifted null every ICC falls to between −0.02 and 0.10 and recognition to chance.
 
 **Teams differ in concentration.** The top player holds 13% of a team's lead time, against 6.5% if shared evenly; the directed network is only weakly stable across matches (r = 0.11): the signature belongs to the player, not the line-up.
 
@@ -34,7 +34,7 @@ New relative to the 2020 paper: the direction of the delay as the primary quanti
 
 ## Implications and open-source potential
 
-In 22 of 40 team-matches the player who most often moved first in a low block was the goalkeeper or a centre back; in the other 18 a coach can see who. The same tables say whether a designated organiser organises, how a signing compares with the player replaced, and which runs carriers reward. Across 27 detector settings no result changes sign (`outputs/analysis/sensitivity*.csv`).
+In 21 of 40 team-matches the player who most often moved first in a low block was the goalkeeper or a centre back (`outputs/analysis/low_block_first_movers.csv`); in the other 19 a coach can see who. The same tables say whether a designated organiser organises, how a signing compares with the player replaced, and which runs carriers reward. Across 27 detector settings no result changes sign (`outputs/analysis/sensitivity*.csv`).
 
 The method is a package, `movesync` (MIT, vendored here, developed at github.com/rmarcelino4/movesync): one kernel for football and basketball, a reader for anything kloppy loads, an events API in which any event rows become anchors, a shifted-null generator and a cache. `notebooks/ask_a_new_question.ipynb` runs three new questions over the 20 matches in seconds. The next step is a pull request into kloppy or databallpy, making who moved first a standard column next to the positions.
 

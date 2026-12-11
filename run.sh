@@ -15,6 +15,7 @@ for d in $DATA/matches/*/; do
 done
 $PY -m movesync.null football $DATA/matches --out outputs/tables_null
 $PY scripts/analysis_football.py
+$PY scripts/analysis_lowblock.py
 $PY scripts/analysis_signature.py
 $PY scripts/analysis_signature.py --root outputs/tables_null/football --tag _null
 $PY scripts/analysis_splithalf.py
